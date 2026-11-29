@@ -36,30 +36,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #menu{position:fixed;inset:0 auto 0 0;width:min(680px,100%);background:linear-gradient(90deg,var(--panel) 84%,transparent);padding:24px 60px 24px 30px;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:15px}
 .eyebrow{font-size:11px;letter-spacing:.28em;color:var(--gold)}
 
-/* ---- opening ---- */
-#intro{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
-  justify-content:flex-end;gap:10px;text-align:center;pointer-events:none;
-  padding:0 20px 11vh;--veil:0}
-#intro::before{content:"";position:absolute;inset:0;background:#050d16;
-  opacity:var(--veil);transition:opacity .4s}
-#intro>*{position:relative}
-#inames{position:absolute;inset:0;opacity:0;transition:opacity .5s}
-#inames span{position:absolute;left:clamp(10px,3.5vw,42px);transform:translateY(-50%);
-  font-style:italic;font-size:clamp(10px,1.5vw,14px);letter-spacing:.02em;white-space:nowrap;
-  text-shadow:0 1px 10px #000,0 0 24px #000}
-#icap{font-size:clamp(15px,2.6vw,22px);line-height:1.7;color:var(--ink);max-width:24em;
-  opacity:0;transform:translateY(8px);transition:opacity .7s,transform .7s;
-  text-shadow:0 2px 24px #000,0 0 60px #000,0 0 90px #000}
-#icap.on{opacity:1;transform:none}
-#ititle{position:absolute;left:0;right:0;top:27%;transform:translateY(-50%) scale(.97);
-  font-size:clamp(30px,7vw,60px);opacity:0;transition:opacity 1s,transform 1s;
-  text-shadow:0 4px 40px #000}
-#ititle.on{transform:translateY(-50%);opacity:1}
-
-#skip{position:fixed;right:22px;bottom:20px;pointer-events:auto;padding:8px 16px;
-  border:1px solid var(--line);border-radius:999px;background:rgba(0,0,0,.35);
-  color:var(--dim);font:inherit;font-size:12px;letter-spacing:.06em}
-#skip:hover{color:var(--ink)}
 
 /* ---- start screen ---- */
 #title{position:fixed;inset:0;display:flex;align-items:center;
@@ -209,14 +185,7 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:4px;padding:0 5px;co
 <body>
 <canvas id="gl"></canvas>
 
-<div id="intro" class="hidden">
-  <div id="inames"></div>
-  <p id="icap"></p>
-  <h1 id="ititle"></h1>
-  <button id="skip"></button>
-</div>
-
-<div id="title" class="hidden">
+ class="hidden">
   <div class="tbox">
     <div class="eyebrow">8 SPECIES · 5 COURSES · ITEM BATTLE</div>
     <h1 id="tt_title"></h1>
@@ -227,7 +196,6 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:4px;padding:0 5px;co
     </div>
     <div class="trow">
       <div id="lang2"><button data-l="ja">日本語</button><button data-l="en">English</button></div>
-      <button id="replayIntro" class="ghost"></button>
     </div>
   </div>
 </div>
@@ -440,13 +408,10 @@ ja:{
  lbNone:'まだ記録がありません',lbMine:'あなた',lbCond:(m,d)=>m+'・CPU '+d,
  lbKept:'この端末に上位100件まで保存されます',
  nameH:'プレイヤー名',namePh:'名前（12文字まで）',nameNote:'記録に残ります。空欄なら「名無し」',anon:'名無し',
- i1:'広い液の中なら、いちばん速い細菌が決まっている。',
- i2:'ところが、細胞1個分しかない隙間に入ると——',
- i3:'順位は、入れ替わる。',
- iSkip:'スキップ',tLead:'遊びかたを選んでください',
+ tLead:'遊びかたを選んでください',
  mCpu:'CPUと対戦',mCpuSub:'ひとりで走る。7体のCPUと8種混走',
  mOn:'オンライン対戦',mOnSub:'合言葉を決めて、友だちと同じレースへ',
- replay:'オープニングをもう一度',backTitle:'← 最初の画面へ',
+ backTitle:'← 最初の画面へ',
  lbLocal:'この端末',lbWorld:'全体',lbSending:'全体の順位を問い合わせ中…',
  lbOff:'全体の記録につながりませんでした（この端末の記録は残っています）',
  lbWorldKept:'全体では上位100件まで保存されます',up:'ルート選びとバトルで順位を押し上げました。',down:'妨害か場外にやられました。',
@@ -485,13 +450,10 @@ en:{
  lbNone:'No times yet',lbMine:'you',lbCond:(m,d)=>m+' · CPU '+d,
  lbKept:'The best 100 are kept on this device',
  nameH:'Player name',namePh:'name (up to 12)',nameNote:'Shown with your times. Blank means "anon"',anon:'anon',
- i1:'In open liquid, one bacterium is the fastest.',
- i2:'Squeeze them into a gap the width of a single cell —',
- i3:'— and the ranking comes out in a different order.',
- iSkip:'Skip',tLead:'Choose how you want to play',
+ tLead:'Choose how you want to play',
  mCpu:'Race the CPU',mCpuSub:'On your own, against seven CPU cells',
  mOn:'Race online',mOnSub:'Agree on a room code and race your friends',
- replay:'Play the opening again',backTitle:'← Back to the start',
+ backTitle:'← Back to the start',
  lbLocal:'this device',lbWorld:'everyone',lbSending:'Asking for your place among all runs…',
  lbOff:'Could not reach the shared table (your own record is safe)',
  lbWorldKept:'The best 100 of everyone are kept',up:' Route choice and battling moved you up.',down:' Attacks or falls cost you places.',
@@ -922,10 +884,7 @@ const keys={left:false,right:false,use:false};let usePressed=false,wrapPressed=f
 const KM={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'use',ArrowUp:'use',KeyW:'use',KeyX:'use'};
 window.addEventListener('keydown',e=>{if(!e.repeat&&(e.code==='ShiftLeft'||e.code==='ShiftRight'||e.code==='KeyS'||e.code==='ArrowDown')){wrapPressed=true;if(state!=='menu')e.preventDefault();}
   const k=KM[e.code];if(k){if(k==='use'&&!keys.use)usePressed=true;keys[k]=true;if(state!=='menu')e.preventDefault();}
-  if(state==='intro'){endIntro(true);return;}
   if(e.code==='Enter'&&state==='menu')startRace();});
-window.addEventListener('pointerdown',e=>{
-  if(state==='intro'&&!e.target.closest('#skip'))endIntro(true);});
 window.addEventListener('keyup',e=>{const k=KM[e.code];if(k)keys[k]=false;});
 document.querySelectorAll('#touch button').forEach(b=>{const k=b.dataset.k;
   const on=e=>{e.preventDefault();if(k==='use')usePressed=true;if(k==='wrap'){wrapPressed=true;return;}keys[k]=true;},off=()=>{keys[k]=false;};
@@ -936,164 +895,11 @@ let state='menu',gluMsg=false,chiMsg=false,clock=0,count=0,shake=0,firstFin=null
 let phages=[],waves=[];
 const me=()=>racers[meIdx];
 
-/* ================= opening and start screen =================
-   The opening says in pictures what the paper says in words: a cell swimming
-   along while the walls close in to one cell's width. It is skippable, and it
-   only plays once per visit. */
-let introT=0,introG=null,introWall=null,introCell=null,introDust=null,introCap=-1,introOn=false;
-const CAPS=[[.4,2.6,'i1'],[2.8,5.0,'i2'],[5.3,7.4,'i3']];
-/* Four lanes seen from the side, in the order they finish in open liquid.
-   Each cell's pace is its own measured speed from the table above: open
-   water to start with, the narrow-channel value once the walls have closed.
-   So the overtaking is the paper's result, not a flourish. */
-const ILANE=[5,4,0,7];          // V. alginolyticus, V. fischeri, C. jejuni, B. subtilis
-const LS=2.4,G0=1.0,G1=.55,WT=26,IK=16,IX0=-7.6,IFIN=8.4,ICLO=[1.6,4.2];
-const sstep=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x);};
-const laneY=i=>PVY+(1.5-i)*LS;
-const introClose=T=>sstep((T-ICLO[0])/(ICLO[1]-ICLO[0]));
-const introGap=T=>G0-(G0-G1)*introClose(T);
-function introSpeed(i,T){
-  const v=SPECIES[ILANE[i]].v,c=introClose(T);
-  return (v[0]*(1-c)+v[2]*c)/IK;          // v[0] open water, v[2] narrow
-}
-function introX(i,T){                      // distance covered, integrated
-  let x=IX0,s=0,n=Math.max(1,Math.ceil(T/.02));
-  for(let k=0;k<n;k++){const h=T/n;x+=introSpeed(i,s+h/2)*h;s+=h;
-    if(x>=IFIN)return IFIN;}
-  return x;
-}
-function buildIntro(){
-  introG=new THREE.Group();
-  const N=320,pos=new Float32Array(N*3);
-  for(let i=0;i<N;i++){pos[i*3]=(Math.random()-.5)*34;
-    // kept within the walls' own depth, so none of it floats in front of them
-    pos[i*3+1]=PVY+(Math.random()-.5)*9;pos[i*3+2]=-.8+Math.random()*1.2;}
-  const geo=new THREE.BufferGeometry();
-  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
-  introDust=new THREE.Points(geo,new THREE.PointsMaterial(
-    {color:0x9fd8ff,size:.07,transparent:true,opacity:.4,depthWrite:false}));
-  introG.add(introDust);
-  // walls above and below, long in x so they run off both edges of the frame
-  // five bars: three between the lanes, two tall ones closing the frame off
-  const wm=new THREE.MeshStandardMaterial({color:0x17333f,roughness:.95,metalness:0});
-  introWall=[];
-  for(let k=0;k<5;k++){
-    // thin, and set back behind the cells: a deep wall's near face projects
-    // over the lane opening and slices the cells in half
-    const m=new THREE.Mesh(new THREE.BoxGeometry(64,1,.6),wm);
-    m.position.z=-.9;introG.add(m);introWall.push(m);
-  }
-  // the finish line all four are heading for
-  const fin=new THREE.Mesh(new THREE.BoxGeometry(.14,4*LS,.3),
-    new THREE.MeshBasicMaterial({color:0xe3b24a,transparent:true,opacity:.75}));
-  fin.position.set(IFIN,PVY,-.8);introG.add(fin);
-  // its own cells, so the menu preview keeps its own pose
-  introCell=ILANE.map((si,i)=>{
-    const m=buildBacterium(SPECIES[si]);
-    m.g.rotation.y=-Math.PI/2;                // long axis along x, swimming +x
-    m.g.position.set(IX0,laneY(i),0);
-    introG.add(m.g);return m;
-  });
-  scene.add(introG);
-}
-/* The names ride along at each lane's height, projected from the scene so they
-   line up whatever shape the window is. They come in once the field has moved
-   off the left, so they never sit on a cell. */
-const _pv=new THREE.Vector3();
-function introLabels(T){
-  const box=$('inames');if(!box)return;
-  if(!box.children.length)box.innerHTML=ILANE.map(si=>
-    `<span style="color:${hex(SPECIES[si].color)}">${SPECIES[si].name}</span>`).join('');
-  box.style.opacity=T>4.6?Math.min(1,(T-4.6)*1.2):0;
-  if(box.style.opacity==='0')return;
-  for(let i=0;i<ILANE.length;i++){
-    _pv.set(IX0-.4,laneY(i),0).project(camera);
-    box.children[i].style.top=((1-_pv.y)/2*100).toFixed(2)+'%';
-  }
-}
-function playIntro(){
-  if(!introG)buildIntro();else introG.visible=true;
-  introT=0;introCap=-1;introOn=true;state='intro';
-  stepIntro(0);
-  $('intro').classList.remove('hidden');$('title').classList.add('hidden');
-  $('menu').classList.add('hidden');$('blurb').classList.add('hidden');
-  $('icap').classList.remove('on');$('ititle').classList.remove('on');
-  $('ititle').textContent=t('title');$('skip').textContent=t('iSkip');
-}
-function endIntro(skipped){
-  if(!introOn)return;
-  introOn=false;
-  if(introG)introG.visible=false;
-  if(preview)preview.g.visible=true;
-  scene.fog.density=.004;
-  $('intro').style.setProperty('--veil',0);
-  $('ititle').classList.remove('on');
-  $('intro').classList.add('hidden');
-  try{sessionStorage.setItem('br3d-seen','1');}catch(e){}
-  if(skipped)gc('intro/skip','Opening skipped');
-  toTitle();
-}
-function stepIntro(dt){
-  introT+=dt;const T=introT;
-  const gap=introGap(T),room=(gap-G1)/(G0-G1);
-  if(introWall){
-    // inner faces sit exactly at each lane's ±gap
-    introWall[0].scale.y=WT;introWall[0].position.set(0,laneY(0)+gap+WT/2,-.9);
-    for(let k=1;k<4;k++){               // between lane k-1 and lane k
-      introWall[k].scale.y=Math.max(.02,LS-2*gap);
-      introWall[k].position.set(0,(laneY(k-1)+laneY(k))/2,-.9);
-    }
-    introWall[4].scale.y=WT;introWall[4].position.set(0,laneY(3)-gap-WT/2,-.9);
-  }
-  if(preview)preview.g.visible=false;  // the menu's cell must not sit in shot
-  if(introCell)for(let i=0;i<introCell.length;i++){
-    const x=introX(i,T);
-    // wrapping: C. jejuni's leading flagellum is wrapped even in open water,
-    // V. fischeri wraps as the walls close, which is how both cross a gap
-    // no wider than themselves
-    const m=introCell[i];
-    if(m.wrap){
-      const k=i===2?1:(i===1?introClose(T):0),xy=1+1.1*k;
-      for(const w of m.wrap)w.scale.set(xy,xy,1-1.62*k);
-      // V. fischeri's tuft sits at one pole and it travels wrapped-pole first,
-      // so the cell turns about as it wraps rather than dragging the bundle.
-      if(i===1)m.g.rotation.y=-Math.PI/2+Math.PI*k;
-    }
-    // they wag less and less as the walls close in — the point of the shot
-    introCell[i].g.position.set(x,laneY(i)+Math.sin(T*2.6+i*1.7)*.07*room,0);
-    spinModel(introCell[i],3+introSpeed(i,T)*2.4,dt);
-  }
-  glow.position.set(2,PVY,6);
-  if(introDust)introDust.position.x=-((T*1.1)%8);
-  // a plain side-on view, far enough back that the whole lane fits whatever
-  // shape the window is, easing in a little as it goes
-  const tn=Math.tan(31*Math.PI/180),asp=Math.max(.4,camera.aspect);
-  const need=Math.min(34,Math.max(9.6/(tn*asp),5.6/tn));
-  camera.position.set(.6,PVY,need-sstep(T/9)*need*.07);
-  look.set(.6,PVY,0);camera.lookAt(look);
-  introLabels(T);
-  scene.fog.density=.004;
-  scene.background.set(0x050d16);scene.fog.color.set(0x050d16);
-  // fade the lane right down before the title, or the letters land on the cell
-  $('intro').style.setProperty('--veil',T>7.5?Math.min(.5,(T-7.5)*.6):0);
-  // captions, then the title
-  let want=-1;
-  for(let i=0;i<CAPS.length;i++)if(T>=CAPS[i][0]&&T<CAPS[i][1])want=i;
-  const c=$('icap');
-  if(want<0)c.classList.remove('on');          // idempotent: never left showing
-  else if(want!==introCap){
-    c.classList.remove('on');c.textContent=t(CAPS[want][2]);
-    requestAnimationFrame(()=>c.classList.add('on'));
-  }
-  introCap=want;
-  $('ititle').classList.toggle('on',T>7.9);
-  renderer.render(scene,camera);
-  if(T>10.2)endIntro(false);
-}
+/* ================= start screen ================= */
 function toTitle(){
   state='title';
   $('title').classList.remove('hidden');$('menu').classList.add('hidden');
-  $('intro').classList.add('hidden');$('blurb').classList.add('hidden');
+  $('blurb').classList.add('hidden');
   $('hud').classList.add('hidden');$('result').classList.add('hidden');
   if(NET.on)netLeave();
   renderTitle();
@@ -1103,7 +909,6 @@ function renderTitle(){
   $('tt_lead').textContent=t('tLead');
   $('mCpu').innerHTML='<b>'+t('mCpu')+'</b><small>'+t('mCpuSub')+'</small>';
   $('mOn').innerHTML='<b>'+t('mOn')+'</b><small>'+t('mOnSub')+'</small>';
-  $('replayIntro').textContent=t('replay');
   document.querySelectorAll('#lang2 button').forEach(
     b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
 }
@@ -1115,11 +920,9 @@ function pickMode(m){
   toMenu();
   if(m==='on')setTimeout(()=>{const f=$('roomCode');if(f)f.focus();},60);
 }
-$('skip').addEventListener('click',()=>endIntro(true));
 $('mCpu').addEventListener('click',()=>pickMode('cpu'));
 $('mOn').addEventListener('click',()=>pickMode('on'));
 $('toTitle').addEventListener('click',toTitle);
-$('replayIntro').addEventListener('click',()=>playIntro());
 $('lang2').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   lang=b.dataset.l;gc('lang/'+lang);try{localStorage.setItem('br3d-lang',lang);}catch(_){}
   renderMenu();refreshMenu();renderTitle();});
@@ -1693,7 +1496,6 @@ const look=new THREE.Vector3();let last=performance.now(),tAll=0;
 function frame(now){
   requestAnimationFrame(frame);
   const dt=Math.min(.05,(now-last)/1000);last=now;tAll+=dt;
-  if(state==='intro'){stepIntro(dt);return;}
   if(state==='menu'||state==='title'){
     if(preview){spinModel(preview,14,dt);preview.g.rotation.y+=dt*.25;preview.g.position.y=PVY+Math.sin(tAll*.8)*.15;}
     const narrow=window.innerWidth<1000,ox=narrow?0:-3.4;
@@ -1770,22 +1572,9 @@ function frame(now){
   renderer.render(scene,camera);
 }
 renderMenu();refreshMenu();
-// the opening plays once a visit; coming back from a race goes straight to the
-// start screen. ?nointro= skips it outright, which the tests use.
-// plays once a visit; ?nointro= goes straight to the start screen
-let seen=false;try{seen=sessionStorage.getItem('br3d-seen')==='1';}catch(e){}
-if(location.search.indexOf('intro=1')>=0)playIntro();
-else if(seen||location.search.indexOf('nointro')>=0)toTitle();
-else playIntro();
+toTitle();
 if(location.search.indexOf('dbg')>=0)window.__br3d={NET:NET,racers:()=>racers,
-  state:()=>state,me:()=>meIdx,title:toTitle,intro:playIntro,pick:pickMode,
-  // step the opening by hand: a hidden tab throttles rAF, so this is the only
-  // way to look at a given moment of it
-  seek:(T)=>{if(state!=='intro')playIntro();introT=T;introCap=-1;stepIntro(0);
-    return {t:introT,cam:camera.position.toArray().map(n=>+n.toFixed(2)),
-      gap:+introGap(T).toFixed(2),
-      cells:introCell?introCell.map((m,i)=>SPECIES[ILANE[i]].ab+' '+m.g.position.x.toFixed(1)):null,
-      cap:$('icap').textContent};}};
+  state:()=>state,me:()=>meIdx,title:toTitle,pick:pickMode};
 requestAnimationFrame(frame);
 })();
 </script>
