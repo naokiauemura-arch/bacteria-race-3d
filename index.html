@@ -416,7 +416,7 @@ ja:{
  lbOff:'全体の記録につながりませんでした（この端末の記録は残っています）',
  lbWorldKept:'全体では上位100件まで保存されます',up:'ルート選びとバトルで順位を押し上げました。',down:'妨害か場外にやられました。',
  stats:(h,k,f)=>`命中 ${h}・被弾 ${k}・場外 ${f}`,
- wIn:x=>'狭小で加速中 ×'+x,wOut:x=>'広い場所では減速 ×'+x+'（Shiftで解除）',wOutFree:'広い場所でも減速なし — 前極のべん毛は通常の遊泳でも巻いている',wOffIn:'Shift でONにすると加速',wOff:'Shift で切替',timeup:n=>'タイムアップまで '+n+' 秒'
+ wIn:x=>'狭小で加速中 ×'+x,wOut:x=>'広い場所では減速 ×'+x+'（Shiftで解除）',wOutFree:'広い場所でも減速なし — 前極のべん毛は通常の遊泳でも巻いている',wOffIn:'Shift でONにすると加速',wOff:'Shift で切替',timeup:n=>'タイムアップまで '+n+' 秒',waitAll:'ゴール！　ほかの走者を待っています…'
 },
 en:{
  title:'Bacteria Race 3D',
@@ -458,7 +458,7 @@ en:{
  lbOff:'Could not reach the shared table (your own record is safe)',
  lbWorldKept:'The best 100 of everyone are kept',up:' Route choice and battling moved you up.',down:' Attacks or falls cost you places.',
  stats:(h,k,f)=>`hits ${h} · taken ${k} · falls ${f}`,
- wIn:x=>'boosting in narrow ×'+x,wOut:x=>'slower in the open ×'+x+' (Shift to release)',wOutFree:'no penalty in the open — its leading flagellum wraps during normal swimming too',wOffIn:'Press Shift to boost here',wOff:'Shift to toggle',timeup:n=>'Time up in '+n+' s'
+ wIn:x=>'boosting in narrow ×'+x,wOut:x=>'slower in the open ×'+x+' (Shift to release)',wOutFree:'no penalty in the open — its leading flagellum wraps during normal swimming too',wOffIn:'Press Shift to boost here',wOff:'Shift to toggle',timeup:n=>'Time up in '+n+' s',waitAll:'Finished — waiting for the others…'
 }};
 const t=(k,...a)=>{const v=TX[lang][k];return typeof v==='function'?v(...a):v;};
 const spLocal=sp=>lang==='ja'?sp.jp:EN_SP[sp.id][0],spDesc=sp=>lang==='ja'?sp.desc:EN_SP[sp.id][1];
@@ -1001,8 +1001,10 @@ function netOn(m){
   else if(m.t==='cs'){
     if(NET.host||!Array.isArray(m.a))return;
     // [index, distance, lateral, flags, finish time or 0]
+    let got=false;
     for(const [i,d,x,f,fin] of m.a){const q=NET.cpu[i];if(q){q.td=d;q.tx=x;q.f=f;
-      if(fin&&racers[i]&&racers[i].finish==null)racers[i].finish=fin;}}
+      if(fin&&racers[i]&&racers[i].finish==null){racers[i].finish=fin;got=true;}}}
+    if(got&&state==='done')renderResult();
   }
   else if(m.t==='hit'){
     const to=NET.byId[m.to];
@@ -1013,7 +1015,8 @@ function netOn(m){
       strike(me(),si>=0?racers[si]:me(),m.k==='phg'||m.k==='bde'?m.k:'abx',+m.k>=0?+m.k:0);
     }
   }
-  else if(m.t==='fin'){const p=NET.byId[m.id];if(p){p.fin=m.time;applyFin(p.sp,m.time);}}
+  else if(m.t==='fin'){const p=NET.byId[m.id];if(p){p.fin=m.time;applyFin(p.sp,m.time);
+    if(state==='done')renderResult();}}
   else if(m.t==='res'){
     NET.res=m.players;
     // the server's list is the one everybody shares: fold it into our own racers
@@ -1459,8 +1462,15 @@ function stepRace(dt){
   const key=renv(p)+(p.br?10:0);if(key!==lastEnv){setEnvBanner(renv(p),true);lastEnv=key;}
   if(endAt!=null)endAt-=dt;
   // online, hold on a moment longer so the others' finish times get here first
-  const wait=NET.on?3.5:1.4;
-  if(p.finish!=null&&(endAt==null||endAt>wait))endAt=wait;
+  // Offline, the race can stop soon after you cross the line. Online it must
+  // not: ending early freezes the field wherever this one screen happened to
+  // see it, and since the host stops simulating the CPU racers the moment its
+  // own race ends, every player would rank a different frozen field. So hold
+  // the world open until everyone is in — DEADLINE from the first finisher
+  // still caps it — and let the standings be the same race for all of us.
+  if(NET.on){
+    if(racers.every(r=>r.finish!=null)&&(endAt==null||endAt>.8))endAt=.8;
+  }else if(p.finish!=null&&(endAt==null||endAt>1.4))endAt=1.4;
   if(endAt!=null&&endAt<=0)finish();
 }
 
@@ -1569,6 +1579,9 @@ function frame(now){
   $('sv').textContent=p.v.toFixed(1);
   for(const r of racers){const d=$('d'+r.i);if(d)d.style.left=clamp(r.dist/LEN*100,0,100)+'%';}
   if(state==='race'&&firstFin!=null&&p.finish==null&&endAt!=null&&msgT<=0){$('msg').textContent=t('timeup',Math.ceil(endAt));$('msg').classList.add('on');}
+  // online, you wait at the line while the rest come in: say so
+  else if(state==='race'&&NET.on&&p.finish!=null&&msgT<=0&&!racers.every(r=>r.finish!=null)){
+    $('msg').textContent=t('waitAll');$('msg').classList.add('on');}
   renderer.render(scene,camera);
 }
 renderMenu();refreshMenu();
