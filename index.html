@@ -19,9 +19,11 @@ if(window.BR3D_DBG)window.goatcounter={no_onload:true};
         async src="//gc.zgo.at/count.js"></script>
 <style>
 :root{
-  --ink:#e9f1f4; --dim:#8fa5b0; --line:rgba(233,241,244,.14);
-  --panel:rgba(6,16,26,.86); --gold:#d9b54a; --bg:#050d16;
-  --hit:#ff7a6b; --mid:#f0c05a; --res:#6f828c;
+  /* UV transilluminator: a gel under ultraviolet — deep violet ground,
+     acid lime for speed and distance, magenta for placings and alerts. */
+  --ink:#efe9ff; --dim:#9a8fc4; --line:rgba(239,233,255,.16);
+  --panel:rgba(20,10,43,.88); --gold:#b8f03c; --bg:#140a2b;
+  --mag:#ff3d9a; --hit:#b8f03c; --mid:#ff3d9a; --res:#6a5e99;
   --sans:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
   --serif:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
 }
@@ -50,11 +52,11 @@ button.mode{display:block;text-align:left;padding:16px 20px;border-radius:14px;
 button.mode b{display:block;font-size:17px;font-weight:700;letter-spacing:.02em}
 button.mode small{display:block;margin-top:3px;color:var(--dim);font-size:12.5px}
 button.mode:hover{background:rgba(255,255,255,.09);border-color:var(--gold);transform:translateY(-1px)}
-button.mode.on b{color:var(--gold)}
+button.mode.on b{color:var(--mag)}
 .trow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:4px}
 #lang2{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;font-size:11.5px}
 #lang2 button{padding:4px 12px;color:var(--dim)}
-#lang2 button[aria-pressed=true]{background:var(--gold);color:#17120a;font-weight:700}
+#lang2 button[aria-pressed=true]{background:var(--gold);color:#17200a;font-weight:700}
 button.ghost{color:var(--dim);font:inherit;font-size:12px;background:none;border:0;
   padding:2px 0;text-align:left}
 button.ghost:hover{color:var(--ink)}
@@ -77,8 +79,8 @@ h2 span{letter-spacing:0}
 .bar span{font-family:var(--serif);color:var(--gold)}
 .chips{display:flex;gap:3px;margin-top:6px}
 .chip{flex:1;font-size:9.5px;text-align:center;border-radius:4px;padding:1px 0;line-height:1.35;border:1px solid transparent}
-.chip.e2{background:rgba(255,122,107,.2);color:var(--hit);border-color:rgba(255,122,107,.4)}
-.chip.e1{background:rgba(240,192,90,.14);color:var(--mid)}
+.chip.e2{background:rgba(184,240,60,.16);color:var(--hit);border-color:rgba(184,240,60,.42)}
+.chip.e1{background:rgba(255,61,154,.14);color:var(--mid)}
 .chip.e0{color:var(--res);border-color:var(--line)}
 .legend{font-size:10.5px;color:var(--dim);line-height:1.7;margin-top:7px}
 .legend b{font-weight:500}
@@ -90,14 +92,14 @@ h2 span{letter-spacing:0}
 #diffs{grid-template-columns:repeat(2,1fr)}
 .co{padding:8px 6px;border:1px solid var(--line);border-radius:10px;font-size:12.5px;line-height:1.35;background:rgba(255,255,255,.025)}
 .co small{display:block;color:var(--dim);font-size:10.5px}
-.co[aria-pressed=true]{border-color:var(--gold);background:rgba(217,181,74,.13)}
+.co[aria-pressed=true]{border-color:var(--gold);background:rgba(184,240,60,.13)}
 #lang{position:absolute;top:22px;right:60px;display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;font-size:11.5px}
 #lang button{padding:4px 12px;color:var(--dim)}
-#lang button[aria-pressed=true]{background:var(--gold);color:#17120a;font-weight:700}
+#lang button[aria-pressed=true]{background:var(--gold);color:#17200a;font-weight:700}
 .src a{color:inherit}
 @media (max-width:1000px){#lang{right:30px}}
 @media (max-width:480px){#lang{right:14px;top:16px}}
-#go{align-self:flex-start;padding:12px 34px;border-radius:999px;background:var(--gold);color:#17120a;font-weight:700;font-size:16px;letter-spacing:.08em}
+#go{align-self:flex-start;padding:12px 34px;border-radius:999px;background:var(--mag);color:#2a0617;box-shadow:0 0 30px rgba(255,61,154,.3);font-weight:700;font-size:16px;letter-spacing:.08em}
 #go:hover{filter:brightness(1.1)}
 .keys{font-size:11.5px;color:var(--dim);line-height:1.8}
 kbd{font:inherit;border:1px solid var(--line);border-radius:4px;padding:0 5px;color:var(--ink)}
@@ -158,7 +160,7 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:4px;padding:0 5px;co
 .dot.me{width:18px;height:18px;top:6px;margin-left:-9px;border-color:#fff;z-index:2}
 #touch{inset:auto 0 150px 0;display:none;justify-content:space-between;padding:0 14px;pointer-events:none}
 #touch button{pointer-events:auto;width:68px;height:68px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid var(--line);font-size:22px}
-#touch .b{width:auto;padding:0 24px;border-radius:34px;font-size:14px;font-weight:700;letter-spacing:.1em;background:rgba(217,181,74,.25)}
+#touch .b{width:auto;padding:0 24px;border-radius:34px;font-size:14px;font-weight:700;letter-spacing:.1em;background:rgba(184,240,60,.25)}
 @media (pointer:coarse){#touch{display:flex}}
 #quit{position:fixed;right:20px;top:108px;pointer-events:auto;font-size:11px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
 
@@ -178,7 +180,7 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:4px;padding:0 5px;co
 #result .you{font-size:10px;border:1px solid currentColor;border-radius:4px;padding:0 4px;margin-left:6px;font-style:normal}
 #result .btns{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
 #result .btns button{padding:10px 22px;border-radius:999px;border:1px solid var(--line);font-weight:700;font-size:14px}
-#result .btns .p{background:var(--gold);color:#17120a;border-color:var(--gold)}
+#result .btns .p{background:var(--gold);color:#17200a;border-color:var(--gold)}
 #err{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--dim);line-height:1.8}
 </style>
 </head>
@@ -479,8 +481,8 @@ const lerp=(a,b,t)=>a+(b-a)*t, clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const renderer=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x050d16);
-scene.fog=new THREE.FogExp2(0x050d16,.01);
+scene.background=new THREE.Color(0x140a2b);
+scene.fog=new THREE.FogExp2(0x140a2b,.01);
 const camera=new THREE.PerspectiveCamera(62,1,.1,400);
 scene.add(new THREE.HemisphereLight(0xcfe8ff,0x1a1408,.95));
 const sun=new THREE.DirectionalLight(0xffffff,.9);sun.position.set(4,10,6);scene.add(sun);
@@ -1170,7 +1172,7 @@ function lbTable(res){
   const head=res.kept?t('lbRank',res.rank,res.n):t('lbRank','100+',res.n);
   return `<div class="eyebrow" style="margin-top:14px">${t('lbT')}　${t('lbLocal')}　${
     t('lbCond',moT(modeIdx,'name'),t('df')[diffIdx][0])}</div>
-    <h3 style="margin:2px 0 6px">${head}${res.rank===1?' <span style="color:var(--gold);font-size:13px;letter-spacing:.1em">'+t('lbNew')+'</span>':''}</h3>
+    <h3 style="margin:2px 0 6px">${head}${res.rank===1?' <span style="color:var(--mag);font-size:13px;letter-spacing:.1em">'+t('lbNew')+'</span>':''}</h3>
     <table>${rows}</table>
     <p class="sum" style="opacity:.7">${t('lbKept')}</p>`;
 }
@@ -1510,7 +1512,7 @@ function frame(now){
     if(preview){spinModel(preview,14,dt);preview.g.rotation.y+=dt*.25;preview.g.position.y=PVY+Math.sin(tAll*.8)*.15;}
     const narrow=window.innerWidth<1000,ox=narrow?0:-3.4;
     camera.position.set(ox,PVY+1.6,7.5);look.set(ox,PVY,0);camera.lookAt(look);
-    scene.fog.density=.004;scene.background.set(0x050d16);scene.fog.color.set(0x050d16);
+    scene.fog.density=.004;scene.background.set(0x140a2b);scene.fog.color.set(0x140a2b);
     renderer.render(scene,camera);return;
   }
   if(state==='count'){
