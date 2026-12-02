@@ -30,6 +30,15 @@ if(window.BR3D_DBG)window.goatcounter={no_onload:true};
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--sans);color-scheme:dark;-webkit-user-select:none;user-select:none;touch-action:none}
 canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+/* the ground the whole game sits on: diagonal speed lines and two corner
+   glows, lime one side, magenta the other, behind everything */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(60% 55% at 8% 12%,rgba(184,240,60,.10),transparent 65%),
+    radial-gradient(55% 50% at 94% 88%,rgba(255,61,154,.10),transparent 65%),
+    repeating-linear-gradient(104deg,rgba(239,233,255,.035) 0 2px,transparent 2px 46px)}
+#menu,#title,#hud,#result{z-index:1}
+
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .num{font-variant-numeric:tabular-nums}
 .hidden{display:none!important}
@@ -37,6 +46,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* ---------- menu ---------- */
 #menu{position:fixed;inset:0 auto 0 0;width:min(680px,100%);background:linear-gradient(90deg,var(--panel) 84%,transparent);padding:24px 60px 24px 30px;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:15px}
 .eyebrow{font-size:11px;letter-spacing:.28em;color:var(--gold)}
+#menu h2{font-size:10.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--mag);display:flex;align-items:center;gap:10px}
+#menu h2::after{content:"";flex:1;height:1px;background:var(--line)}
 
 
 /* ---- start screen ---- */
@@ -113,16 +125,32 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:4px;padding:0 5px;co
 /* ---------- HUD ---------- */
 #hud{position:fixed;inset:0;pointer-events:none}
 #hud>div{position:absolute}
+.plate{background:rgba(20,10,43,.72);border:1px solid var(--line);border-radius:16px;
+  padding:10px 16px;backdrop-filter:blur(8px);
+  box-shadow:inset 0 1px 0 rgba(239,233,255,.07),0 8px 26px rgba(0,0,0,.4)}
+.cap{font-size:9.5px;font-weight:700;letter-spacing:.22em;color:var(--res)}
+.gauge{height:9px;border-radius:99px;background:rgba(0,0,0,.45);overflow:hidden;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.6)}
+.gauge.thin{height:5px;margin-top:5px}
+.gauge i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,#8ad21f,var(--gold));box-shadow:0 0 12px rgba(184,240,60,.6);
+  transition:width .12s linear}
+.gauge.thin i{background:rgba(239,233,255,.4);box-shadow:none}
 #rank{left:20px;top:14px}
-#rank .big{font-family:var(--serif);font-size:54px;line-height:1;font-weight:700}
+#rank .plate{display:inline-block;text-align:center;padding:8px 18px 10px}
+#rank .big{font-family:var(--serif);font-size:54px;line-height:1;font-weight:700;color:var(--mag);
+  text-shadow:0 0 26px rgba(255,61,154,.45)}
 #rank .big small{font-size:18px;color:var(--dim);font-weight:500}
-#rank .who{font-style:italic;font-weight:700;margin-top:2px}
+#rank .cap{margin-top:1px}
+#rank .who{font-style:italic;font-weight:700;margin-top:6px;padding-left:4px}
 #stat{right:20px;top:14px;text-align:right}
-#stat .t{font-family:var(--serif);font-size:34px;line-height:1;color:var(--gold)}
-#stat .t small{font-size:14px}
-#stat .v{font-size:20px;font-weight:700;margin-top:6px}
-#stat .v small{font-size:11px;color:var(--dim);font-weight:400}
-#stat .slow{font-size:10.5px;color:var(--dim);margin-top:2px}
+#stat .plate{display:flex;align-items:center;gap:14px;text-align:left}
+#stat .t{font-family:var(--serif);font-size:34px;line-height:1;color:var(--ink)}
+#stat .t small{font-size:14px;color:var(--dim)}
+#stat .grow{width:148px}
+#stat .cap{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px}
+#stat .cap b{font-size:12px;color:var(--gold);letter-spacing:0}
+#stat .slow{font-size:10.5px;color:var(--dim);margin-top:4px}
 #env{left:50%;top:14px;transform:translateX(-50%);text-align:center;white-space:nowrap}
 #env .k{font-family:var(--serif);color:var(--gold);font-size:13px;letter-spacing:.2em}
 #env .nm{font-family:var(--serif);font-size:22px;font-weight:700}
@@ -243,9 +271,9 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:4px;padding:0 5px;co
 <div id="blurb"><div class="n" id="bn"></div><p id="bd"></p></div>
 
 <div id="hud" class="hidden">
-  <div id="rank"><div class="big num"><span id="rk">1</span><small id="t_of"></small></div><div class="who" id="who"></div></div>
+  <div id="rank"><div class="plate"><div class="big num"><span id="rk">1</span><small id="t_of"></small></div><div class="cap">POSITION</div></div><div class="who" id="who"></div></div>
   <div id="env"><div class="k" id="ek"></div><div class="nm" id="en"></div><div class="my num" id="em"></div></div>
-  <div id="stat"><div class="t num"><span id="tm">0.00</span><small> s</small></div><div class="v num"><span id="sv">0.0</span> <small>µm/s</small></div><div class="slow" id="t_slow"></div></div>
+  <div id="stat"><div class="plate"><div class="t num"><span id="tm">0.00</span><small> s</small></div><div class="grow"><div class="cap">SPEED <b class="num"><span id="sv">0.0</span> µm/s</b></div><div class="gauge"><i id="sg"></i></div><div class="gauge thin"><i id="dg"></i></div></div></div><div class="slow" id="t_slow"></div></div>
   <div id="center"></div>
   <div id="msg"></div>
   <div id="shield" class="hidden"><b id="sk"></b><span id="sh"></span></div>
@@ -1579,6 +1607,9 @@ function frame(now){
   $('rk').textContent=o.indexOf(p)+1;
   $('tm').textContent=(p.finish!=null?p.finish:clock).toFixed(2);
   $('sv').textContent=p.v.toFixed(1);
+  // the gauges: speed against this cell's own best, and distance run
+  $('sg').style.width=clamp(p.v/(p.sp.v[1]*1.25),0,1)*100+'%';
+  $('dg').style.width=clamp(p.dist/LEN,0,1)*100+'%';
   for(const r of racers){const d=$('d'+r.i);if(d)d.style.left=clamp(r.dist/LEN*100,0,100)+'%';}
   if(state==='race'&&firstFin!=null&&p.finish==null&&endAt!=null&&msgT<=0){$('msg').textContent=t('timeup',Math.ceil(endAt));$('msg').classList.add('on');}
   // online, you wait at the line while the rest come in: say so
