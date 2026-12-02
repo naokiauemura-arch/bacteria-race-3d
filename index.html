@@ -340,7 +340,7 @@ const ENVC=['#7fa8d8','#58b9c9','#c9a56a'];
 // v: viscous patch · c: narrow-channel block · h: hole · o: rail-less edge (side −1 / +1 / 0 = both) · s: viscous shortcut on that side
 const COURSES=[
  {id:'chip',name:'マイクロ流体サーキット',sub:'ガラスのチップ。分岐を覚える入門コース',sw:'#3a9bd9',wave:[6,44,2,17],len:720,
-  th:{bg:0x06131f,fog:.013,floor:0x0c2a45,rail:0x3a9bd9,vis:0x16606e,visLine:0x9fe8f2,wall:0x8fb7c9,chFloor:0x1d3344,part:0x9fd0ff,under:0x02060b,deco:'pillar'},
+  th:{bg:0x140a2b,fog:.013,floor:0x241043,rail:0xb8f03c,vis:0x3a1a5c,visLine:0xd8ff8a,wall:0x8a76c4,chFloor:0x1d1038,part:0xd9c8ff,under:0x0a0518,deco:'pillar'},
   feats:[['v',70,115,-6.5,6.5],['c',150,190,-6.5,0],['v',150,190,.5,6.5],['s',225,285,1],['o',320,385,-1],['h',345,357,-1.5,2],
    ['c',420,460,-6.5,6.5],['v',485,540,-6.5,0],['s',570,630,-1],['v',655,690,-6.5,-.5],['c',655,690,0,6.5]]},
  {id:'gut',name:'腸内クリプト・バレー',sub:'粘液だらけの腸管。粘性に強い菌の庭',sw:'#ff8fa0',wave:[7,38,2.5,15],len:720,
@@ -512,7 +512,7 @@ const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x140a2b);
 scene.fog=new THREE.FogExp2(0x140a2b,.01);
 const camera=new THREE.PerspectiveCamera(62,1,.1,400);
-scene.add(new THREE.HemisphereLight(0xcfe8ff,0x1a1408,.95));
+scene.add(new THREE.HemisphereLight(0xd7cbff,0x180f22,.95));
 const sun=new THREE.DirectionalLight(0xffffff,.9);sun.position.set(4,10,6);scene.add(sun);
 function resize(){const w=window.innerWidth,h=window.innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
 window.addEventListener('resize',resize);resize();
