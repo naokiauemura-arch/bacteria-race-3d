@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>バクテリア・レース 3D</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=M+PLUS+1:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <!-- Visit counting: GoatCounter. No cookies, no personal data; it counts page views
      and a few anonymous in-game events (which cell, which course, how the race ended). -->
 <script>
@@ -24,8 +25,9 @@ if(window.BR3D_DBG)window.goatcounter={no_onload:true};
   --ink:#efe9ff; --dim:#9a8fc4; --line:rgba(239,233,255,.16);
   --panel:rgba(20,10,43,.88); --gold:#b8f03c; --bg:#140a2b;
   --mag:#ff3d9a; --hit:#b8f03c; --mid:#ff3d9a; --res:#6a5e99;
-  --sans:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
-  --serif:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --sans:"M PLUS 1","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;
+  /* the display face: kept the old name so every heading and numeral follows */
+  --serif:"Chakra Petch","M PLUS 1","Hiragino Sans","Yu Gothic",sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--sans);color-scheme:dark;-webkit-user-select:none;user-select:none;touch-action:none}
@@ -164,6 +166,30 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:4px;padding:0 5px;co
 #center{left:50%;top:42%;transform:translate(-50%,-50%);font-family:var(--serif);font-size:120px;font-weight:700;text-shadow:0 0 40px rgba(0,0,0,.6)}
 #msg{left:50%;top:25%;transform:translateX(-50%);font-size:14px;font-weight:700;padding:6px 16px;border-radius:999px;background:rgba(0,0,0,.55);max-width:92vw;text-align:center;opacity:0;transition:opacity .2s}
 #msg.on{opacity:1}
+/* item events: one compact line each — who, what, at whom, and the outcome */
+#feed{left:50%;top:96px;transform:translateX(-50%);display:flex;flex-direction:column;
+  align-items:center;gap:5px;pointer-events:none}
+.ev{display:flex;align-items:center;gap:7px;padding:4px 10px 4px 12px;border-radius:99px;
+  background:rgba(20,10,43,.82);border:1px solid var(--line);font-size:12.5px;font-weight:700;
+  white-space:nowrap;backdrop-filter:blur(6px);animation:evIn .18s ease-out,evOut .5s ease-in 2.4s forwards}
+.ev.mine{border-color:rgba(184,240,60,.6)}
+.ev.me{border-color:rgba(255,61,154,.75);box-shadow:0 0 18px rgba(255,61,154,.3)}
+.ev .w{font-family:var(--serif);font-style:italic;font-weight:600}
+.ev .w.you{font-style:normal;letter-spacing:.06em}
+.ev svg{width:18px;height:18px;flex:none}
+.ev .ar{color:var(--dim);font-weight:400}
+.ev .rs{font-size:10.5px;letter-spacing:.06em;padding:2px 7px;border-radius:99px;margin-left:2px}
+.rs.hit{background:rgba(255,61,154,.2);color:#ff7ab5}
+.rs.part{background:rgba(255,122,181,.12);color:#ffb0d4}
+.rs.res,.rs.miss{background:rgba(154,143,196,.16);color:var(--dim)}
+.rs.block,.rs.shield{background:rgba(157,255,217,.14);color:#9dffd9}
+.rs.boost{background:rgba(184,240,60,.16);color:var(--gold)}
+.rs.warn{background:rgba(255,61,154,.28);color:#fff}
+.rs.fly{background:rgba(255,106,213,.14);color:#ff9ce4}
+#item.pulse{animation:pulse .5s ease-out}
+@keyframes pulse{0%{transform:scale(1.08);box-shadow:0 0 0 2px var(--gold)}100%{transform:none}}
+@keyframes evIn{from{opacity:0;transform:translateY(-6px)}}
+@keyframes evOut{to{opacity:0;transform:translateY(-4px)}}
 #item{left:20px;bottom:62px;width:min(300px,62vw);border:1px solid var(--line);border-radius:12px;background:rgba(4,10,18,.6);padding:9px 12px 10px}
 #item .lab{font-size:10px;letter-spacing:.18em;color:var(--dim);display:flex;justify-content:space-between}
 #item .nm{font-weight:700;font-size:17px;margin-top:2px}
@@ -279,6 +305,7 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:4px;padding:0 5px;co
   <div id="stat"><div class="plate"><div class="t num"><span id="tm">0.00</span><small> s</small></div><div class="grow"><div class="cap">SPEED <b class="num"><span id="sv">0.0</span> µm/s</b></div><div class="gauge"><i id="sg"></i></div><div class="gauge thin"><i id="dg"></i></div></div></div><div class="slow" id="t_slow"></div></div>
   <div id="center"></div>
   <div id="msg"></div>
+  <div id="feed"></div>
   <div id="shield" class="hidden"><b id="sk"></b><span id="sh"></span></div>
   <div id="wrap" class="hidden"><b id="wk"></b><span id="wh"></span></div>
   <div id="item" class="empty"><div class="lab"><span id="t_il"></span><span id="ih"></span></div><div class="nm" id="in"></div><div class="sb" id="is"></div><div class="cmp" id="ic"></div></div>
@@ -419,13 +446,13 @@ ja:{
  legend:'抗生物質の相性　<b class="e2">◎ よく効く</b>・<b class="e1">○ やや効く</b>・<b class="e0">× 耐性</b>　減速の大きさは系統で違います（膜を壊すポリミキシンが最大。できあがったべん毛は回り続けるので、リボソームや細胞壁を狙う系統は小さめ）<br>',paren:(a,b)=>a+'（'+b+'）',sep:'　',
  gramP:g=>'（グラム'+(g==='＋'?'陽性':'陰性')+'）― ',
  of8:' / 8 位',slow:'0.4倍速スローモーション',itemLab:'アイテム',useHint:'Space で使用',tw:'巻く',tu:'使う',quit:'やめる',again:'もう一度',takenBy:n=>n+' が使用中',againOn:'もう一度（ルームに戻って準備OK）',onWait:(a,b)=>'全員の準備を待っています '+a+'/'+b,back:'細菌・コースを変える',
- env:['粘性なし','粘性あり','狭小'],eff:['耐性','やや効く','よく効く'],
+ env:['粘性なし','粘性あり','狭小'],eff:['耐性','やや効く','よく効く'],rs:{hit:'命中',part:'減速',res:'耐性',block:'防御',miss:'空振り',boost:'加速',shield:'防御中',warn:'接近中！',fly:'発射'},
  scSign:g=>'近道 粘性あり ×'+g,noRail:'柵なし 場外注意',lg:['■ 粘性','■ 狭小','■ 近道','■ 穴・柵なし','■ キチン'],scEnv:'近道（粘性あり）',
  envInfo:(v,rk)=>`実測 <b>${v} µm/s</b>・8種中 <b>${rk} 位</b>`,inGame:v=>'　ゲーム内 '+v,pathX:g=>'　道のり ×'+g,
  glu:['グルコース','すぐ使えるエネルギー源。2秒ほど急加速'],pyr:['ピルビン酸','糖を使えない C. jejuni の炭素源。グルコースより強く、3秒ほど加速'],bio:['バイオフィルム','菌体外マトリクスで次の攻撃を1回防ぐ。5秒で剥がれるので使いどころを選ぶ'],phg:['ファージ','すぐ前の1菌を追尾して感染・溶菌。薬剤耐性は関係なし'],bde:['Bdellovibrio','1位だけを狙って 90.9 µm/s で泳ぐ捕食細菌。グラム陰性菌のペリプラズムに侵入して bdelloplast に変える。耐性では止まらず、バイオフィルムだけが防げる。グラム陽性の B. subtilis には部分的にしか効かない'],
  none:'なし',noneSub:'回転する箱を取ると手に入る',got:n=>n+' を入手',
- bioFx:'バイオフィルムで防御',bioLab:'バイオフィルム',bioGone:'バイオフィルムが剥がれた',bioSay:'バイオフィルムが攻撃を防いだ',phFx:'ファージ感染！',bdeFx:w=>w+' 侵入！',bdeOff:'グラム陽性 — 部分的',bdeFly:(w,n)=>w+' 発射 → '+n,bdeWarn:w=>w+' が接近中！バイオフィルムで防げ',bdeNone:'自分が1位なので標的がいない',bdeMe:(w,n)=>n+' の '+w+' に侵入された！',bdeHit:(w,n)=>n+' に '+w+' 命中',bdeOffSay:(w,n)=>n+' の '+w+'：グラム陽性なので侵入されず、溶菌酵素で減速だけ',bdeOffHit:n=>n+' はグラム陽性 — 侵入できず減速のみ',phMe:n=>n+' のファージに感染！',phHit:n=>n+' にファージ命中',
- resFx:k=>k+' 耐性',resMe:(n,c)=>n+' の'+c+' → 耐性で無効！',abxMe:(n,c,e)=>n+' の'+c+'：'+e+'…',gluFx:'グルコース！',pyrFx:'ピルビン酸！',
+ bioFx:'◆ 防御',bioLab:'バイオフィルム',bioGone:'バイオフィルムが剥がれた',bioSay:'バイオフィルムが攻撃を防いだ',phFx:'✦ 感染',bdeFx:w=>'✦ 侵入',bdeOff:'▼ 減速',bdeFly:(w,n)=>w+' 発射 → '+n,bdeWarn:w=>w+' が接近中！バイオフィルムで防げ',bdeNone:'自分が1位なので標的がいない',bdeMe:(w,n)=>n+' の '+w+' に侵入された！',bdeHit:(w,n)=>n+' に '+w+' 命中',bdeOffSay:(w,n)=>n+' の '+w+'：グラム陽性なので侵入されず、溶菌酵素で減速だけ',bdeOffHit:n=>n+' はグラム陽性 — 侵入できず減速のみ',phMe:n=>n+' のファージに感染！',phHit:n=>n+' にファージ命中',
+ resFx:k=>'✕ '+k,resMe:(n,c)=>n+' の'+c+' → 耐性で無効！',abxMe:(n,c,e)=>n+' の'+c+'：'+e+'…',gluFx:'▲ 加速',pyrFx:'▲▲ 加速',
  phNone:'前に誰もいない。ファージは宿主を見つけられず拡散した',abxNone:c=>c+'：射程内に誰もいない',abxZero:(c,n)=>c+'：射程内の '+n+' 菌には効かなかった',abxHit:(c,n)=>c+'：'+n+' 菌に命中',
  fell:'場外！少し手前からやり直し',scIn:g=>'近道へ：粘性ありだが道のり ×'+g,wrapOn:'ラッピング ON',wrapOff:'ラッピング OFF',goal:n=>n+' がゴール！',
  rc:(c,l,m,d)=>c+'（'+l+' µm・'+m+'・CPU '+d+'）',win:'優勝！',place:r=>r+' 位',time:s=>`タイム ${s} s。`,timeout:d=>`時間切れ。${d} µm 地点まで進みました。`,
@@ -461,13 +488,13 @@ en:{
  legend:'Antibiotic match-up　<b class="e2">◎ works well</b> · <b class="e1">○ partly</b> · <b class="e0">× resistant</b>　How much it slows you differs by class: polymyxin, which wrecks the membrane, slows most; the flagella already built keep turning, so ribosome- and cell-wall-targeting classes slow less<br>',paren:(a,b)=>a+' ('+b+')',sep:' · ',
  gramP:g=>' (Gram-'+(g==='＋'?'positive':'negative')+') — ',
  of8:' / 8',slow:'0.4× slow motion',itemLab:'ITEM',useHint:'Space to use',tw:'Wrap',tu:'Use',quit:'Quit',again:'Race again',takenBy:n=>'taken by '+n,againOn:'Race again (back to the room, ready)',onWait:(a,b)=>'Waiting for everyone '+a+'/'+b,back:'Change bacterium / course',
- env:['Open','Viscous','Narrow'],eff:['resistant','partly works','works well'],
+ env:['Open','Viscous','Narrow'],eff:['resistant','partly works','works well'],rs:{hit:'HIT',part:'SLOWED',res:'RESISTED',block:'BLOCKED',miss:'MISSED',boost:'BOOST',shield:'SHIELD',warn:'INCOMING',fly:'FIRED'},
  scSign:g=>'Shortcut · viscous ×'+g,noRail:'No rails — mind the edge',lg:['■ viscous','■ narrow','■ shortcut','■ holes / no rails','■ chitin'],scEnv:'Shortcut (viscous)',
  envInfo:(v,rk)=>`measured <b>${v} µm/s</b> · rank <b>${rk}</b> of 8`,inGame:v=>' · in-game '+v,pathX:g=>' · path ×'+g,
  glu:['Glucose','Ready-to-use energy. A burst of speed for about 2 s'],pyr:['Pyruvate','The carbon source for C. jejuni, which cannot use sugars. Stronger than glucose, about 3 s'],bio:['Biofilm','Extracellular matrix that blocks the next attack once. It wears off after 5 s, so time it'],phg:['Phage','Homes in on the cell just ahead and lyses it. Drug resistance does not help'],bde:['Bdellovibrio','A predatory bacterium that swims after the leader at 90.9 µm/s, invades the periplasm of Gram-negative prey and turns it into a bdelloplast. Resistance will not stop it; only a biofilm will. Against Gram-positive B. subtilis it only half works'],
  none:'None',noneSub:'Grab a spinning box to get one',got:n=>'Got '+n,
- bioFx:'Biofilm blocked it',bioLab:'Biofilm',bioGone:'Your biofilm has worn off',bioSay:'Your biofilm blocked the attack',phFx:'Phage infection!',bdeFx:w=>w+' invaded!',bdeOff:'Gram-positive — partial',bdeFly:(w,n)=>w+' launched → '+n,bdeWarn:w=>w+' incoming! Only a biofilm blocks it',bdeNone:'You are in the lead, so there is no target',bdeMe:(w,n)=>n+'’s '+w+' invaded you!',bdeHit:(w,n)=>w+' reached '+n,bdeOffSay:(w,n)=>n+'’s '+w+': Gram-positive, so no invasion — only its lytic enzymes slow you',bdeOffHit:n=>n+' is Gram-positive — no invasion, only slowed',phMe:n=>'Infected by '+n+'’s phage!',phHit:n=>'Phage hit '+n,
- resFx:k=>k+' resistant',resMe:(n,c)=>n+'’s '+c+' → resistant, no effect!',abxMe:(n,c,e)=>n+'’s '+c+': '+e+'…',gluFx:'Glucose!',pyrFx:'Pyruvate!',
+ bioFx:'◆ BLOCK',bioLab:'Biofilm',bioGone:'Your biofilm has worn off',bioSay:'Your biofilm blocked the attack',phFx:'✦ INFECTED',bdeFx:w=>'✦ INVADED',bdeOff:'▼ SLOW',bdeFly:(w,n)=>w+' launched → '+n,bdeWarn:w=>w+' incoming! Only a biofilm blocks it',bdeNone:'You are in the lead, so there is no target',bdeMe:(w,n)=>n+'’s '+w+' invaded you!',bdeHit:(w,n)=>w+' reached '+n,bdeOffSay:(w,n)=>n+'’s '+w+': Gram-positive, so no invasion — only its lytic enzymes slow you',bdeOffHit:n=>n+' is Gram-positive — no invasion, only slowed',phMe:n=>'Infected by '+n+'’s phage!',phHit:n=>'Phage hit '+n,
+ resFx:k=>'✕ '+k,resMe:(n,c)=>n+'’s '+c+' → resistant, no effect!',abxMe:(n,c,e)=>n+'’s '+c+': '+e+'…',gluFx:'▲ BOOST',pyrFx:'▲▲ BOOST',
  phNone:'Nobody ahead. The phage found no host and drifted away',abxNone:c=>c+': nobody in range',abxZero:(c,n)=>c+': no effect on the '+n+' in range',abxHit:(c,n)=>c+': hit '+n,
  fell:'Out of bounds! Restarting a little further back',scIn:g=>'Shortcut: viscous, but path ×'+g,wrapOn:'Wrap ON',wrapOff:'Wrap OFF',goal:n=>n+' finished!',
  rc:(c,l,m,d)=>c+' ('+l+' µm · '+m+' · CPU '+d+')',win:'You win!',place:r=>ord(r)+' place',time:s=>`Time ${s} s.`,timeout:d=>`Time up. You reached ${d} µm.`,
@@ -616,11 +643,16 @@ function textSprite(w,scale){
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
   s.scale.set(w/96*scale,scale,1);
   s.userData={c,tex,draw(text,color,italic){const x=c.getContext('2d');x.clearRect(0,0,w,96);
-    x.font=(italic?'italic ':'')+'700 46px "Zen Kaku Gothic New",sans-serif';x.textAlign='center';x.textBaseline='middle';
+    x.font=(italic?'italic ':'')+'800 46px "M PLUS 1","Chakra Petch",sans-serif';x.textAlign='center';x.textBaseline='middle';
     x.lineWidth=8;x.strokeStyle='rgba(0,0,0,.7)';x.strokeText(text,w/2,50);x.fillStyle=color;x.fillText(text,w/2,50);tex.needsUpdate=true;}};
   return s;
 }
-function label(text,color,scale,italic){const s=textSprite(512,scale||1);s.userData.draw(text,color,italic!==false);return s;}
+const LABELS=[];
+function label(text,color,scale,italic){const s=textSprite(512,scale||1);s.userData.draw(text,color,italic!==false);
+  LABELS.push(s);const d=s.userData.draw;s.userData.draw=(a,b,c)=>{s.userData.last=[a,b,c];d(a,b,c);};
+  s.userData.last=[text,color,italic!==false];return s;}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{
+  for(const s of LABELS){const l=s.userData.last;if(l&&l[0])s.userData.draw(l[0],l[1],l[2]);}});
 
 function buildBdello(){
   const g=new THREE.Group();
@@ -1256,6 +1288,7 @@ function startRace(){
     const who=NET.on&&NET.rem[r.i]?(NET.rem[r.i].name||t('anon')):null;
     r.ntName=who;if(who)r.nt.userData.draw(who,'#b8f03c',false);
     r.m.g.rotation.set(0,0,0);});
+  $('feed').innerHTML='';
   clock=0;count=3.2;shake=0;gluMsg=false;chiMsg=false;firstFin=null;endAt=null;lastEnv=-1;msgT=0;usePressed=false;camX=lookX=rx(me());
   scene.background.set(TH.bg);scene.fog.color.set(TH.bg);curFog=TH.fog;
   $('msg').classList.remove('on');$('center').textContent='';
@@ -1285,6 +1318,38 @@ function setEnvBanner(e,flash){
 function say(t,dur){$('msg').innerHTML=t;$('msg').classList.add('on');msgT=dur||1.6;}
 function fx(r,text,color){r.fx.userData.draw(text,color,false);r.fx.visible=true;r.fxT=1.5;}
 const nm=r=>`<i style="color:${hex(r.sp.color)}">${r.sp.name}</i>`;
+/* Item icons, drawn here as simple schematics: a sugar ring, a fast double
+   chevron, a curved predator cell, a shield, a phage, a capsule. */
+const SV=(c,body)=>`<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+const IC={
+  glu:c=>SV(c,'<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><circle cx="12" cy="12" r="2.2" fill="'+c+'" stroke="none"/>'),
+  pyr:c=>SV(c,'<path d="M5 6l6 6-6 6"/><path d="M13 6l6 6-6 6"/>'),
+  bde:c=>SV(c,'<path d="M6.5 15.5c-2.6-4.1.4-9.6 5.3-9.7 2.3 0 3.7 1.4 3.4 3.1-.4 2.4-4 2.3-5.1 5.2-.6 1.5.4 3 .4 3"/><path d="M15.5 15l4 4M19.5 15v4h-4"/>'),
+  bio:c=>SV(c,'<path d="M12 3l7 3v5.5c0 4.4-3 8-7 9.5-4-1.5-7-5.1-7-9.5V6z"/>'),
+  phg:c=>SV(c,'<path d="M12 2.5l4 2.3v4.6L12 11.7 8 9.4V4.8z"/><path d="M12 11.7v6.3"/><path d="M12 18l-4.5 3.5M12 18l4.5 3.5M12 18v3.8"/>'),
+  abx:c=>SV(c,'<rect x="3.2" y="8.5" width="17.6" height="7" rx="3.5" transform="rotate(-35 12 12)"/><path d="M9.6 8.6l4.8 6.8"/>'),
+};
+const IC_COL={glu:'#fff07a',pyr:'#ffc24d',bde:'#ff6ad5',bio:'#9dffd9',phg:'#b0ff5a'};
+function icon(it){
+  if(IC[it])return IC[it](IC_COL[it]);
+  const a=ABX[it];return a?IC.abx(hex(a.col))+`<b style="font-family:var(--serif);font-size:11px;color:${hex(a.col)}">${a.k}</b>`:'';
+}
+function who(r){
+  if(r===me())return '<span class="w you" style="color:var(--ink)">YOU</span>';
+  return `<span class="w" style="color:${hex(r.sp.color)}">${esc(r.ntName||r.sp.name)}</span>`;
+}
+/* One event line. Only what concerns you: your own items, and anything
+   aimed at you; other cells' business stays out of the way. */
+function feed(src,it,tg,res){
+  const p=me();if(src!==p&&tg!==p&&res!=='warn')return;
+  const el=document.createElement('div');
+  el.className='ev'+(tg===p&&src!==p?' me':src===p?' mine':'');
+  el.innerHTML=who(src)+icon(it)+(tg?'<span class="ar">→</span>'+who(tg):'')+
+    `<span class="rs ${res}">${t('rs')[res]}</span>`;
+  const box=$('feed');box.prepend(el);
+  while(box.children.length>4)box.lastChild.remove();
+  setTimeout(()=>el.remove(),3000);
+}
 function order(){
   return racers.slice().sort((a,b)=>{
     if(a.finish!=null&&b.finish!=null)return a.finish-b.finish;
@@ -1318,7 +1383,7 @@ function rollItem(r){
 }
 function giveItem(r){
   r.item=rollItem(r);r.itemT=(1+Math.random()*2.5)*DF.react;r.tries=0;
-  if(r===me()){showItem();say(t('got',itemInfo(r.item).name),1.1);}
+  if(r===me()){showItem();const el=$('item');el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');}
 }
 function strike(tg,src,kind,k){ // returns true if it had an effect
   // When we are the one landing it on somebody else's cell, tell them, so the
@@ -1330,51 +1395,49 @@ function strike(tg,src,kind,k){ // returns true if it had an effect
   }
   if(tg.finish!=null||tg.fallT>0||(tg.immT>0&&kind!=='bde'))return false;
   const p=me();
-  if(tg.shieldT>0){tg.shieldT=0;fx(tg,t('bioFx'),'#9dffd9');if(tg===p)say(t('bioSay'));return false;}
+  if(tg.shieldT>0){tg.shieldT=0;fx(tg,t('bioFx'),'#9dffd9');feed(src,kind==='abx'?k:kind,tg,'block');return false;}
   if(kind==='bde'){ // BALOs prey only on Gram-negative cells; against Gram-positives their
     // lytic enzymes still act, but there is no invasion, so the hit is partial. BIS2 leaves
     // prey incompletely lysed, so the stop is not indefinite.
     const w='Bdellovibrio',col='#ff6ad5';
     tg.taken++;src.hits++;
     if(tg.sp.gram==='＋'){tg.slowT=2.2;tg.slowM=.62;tg.slowCol=0xff6ad5;tg.immT=3.4;fx(tg,t('bdeOff'),col);
-      if(tg===p){shake=.4;say(t('bdeOffSay',w,nm(src)),2.6);}else if(src===p)say(t('bdeOffHit',nm(tg)),1.8);}
+      if(tg===p)shake=.4;feed(src,'bde',tg,'part');}
     else{tg.spinT=2.3;tg.immT=4.3;fx(tg,t('bdeFx',w),col);
-      if(tg===p){shake=.9;say(t('bdeMe',w,nm(src)),2.2);}
-      else if(src===p)say(t('bdeHit',w,nm(tg)),1.8);}
+      if(tg===p)shake=.9;feed(src,'bde',tg,'hit');}
     return true;}
   if(kind==='phg'){tg.spinT=1.7;tg.immT=3.7;tg.taken++;src.hits++;fx(tg,t('phFx'),'#b0ff5a');
-    if(tg===p){shake=.6;say(t('phMe',nm(src)),1.8);}
-    else if(src===p)say(t('phHit',nm(tg)));return true;}
+    if(tg===p)shake=.6;feed(src,'phg',tg,'hit');return true;}
   const a=ABX[k],e=tg.sp.s[k];
-  if(e===0){fx(tg,t('resFx',a.k),'#8fa5b0');if(tg===p)say(t('resMe',nm(src),abxT(k,'cls')),1.8);return false;}
+  if(e===0){fx(tg,t('resFx',a.k),'#8fa5b0');feed(src,k,tg,'res');return false;}
   tg.slowT=e===2?2.6:2;tg.slowM=e===2?a.mot:(1+a.mot)/2;tg.immT=tg.slowT+2;tg.slowCol=a.col;tg.taken++;src.hits++;
-  fx(tg,a.k+' '+t('eff')[e],hex(a.col));
-  if(tg===p){shake=e===2?.5:.25;say(t('abxMe',nm(src),abxT(k,'cls'),t('eff')[e]),1.8);}
+  fx(tg,a.k+' '+'×○◎'[e],hex(a.col));
+  if(tg===p)shake=e===2?.5:.25;feed(src,k,tg,e===2?'hit':'part');
   return true;
 }
 const inRange=(u,t)=>t!==u&&t.finish==null&&t.dist>u.dist-15&&t.dist<u.dist+60;
 function useItem(r){
   const it=r.item,p=me();if(it==null)return;
   r.item=null;
-  if(it==='glu'){r.boostT=2.2;r.boostM=1.5;fx(r,t('gluFx'),'#fff07a');}
-  else if(it==='pyr'){r.boostT=3;r.boostM=1.8;fx(r,t('pyrFx'),'#ffc24d');}
-  else if(it==='bio'){r.shieldT=BIO_T;}
+  if(it==='glu'){r.boostT=2.2;r.boostM=1.5;fx(r,t('gluFx'),'#fff07a');feed(r,'glu',null,'boost');}
+  else if(it==='pyr'){r.boostT=3;r.boostM=1.8;fx(r,t('pyrFx'),'#ffc24d');feed(r,'pyr',null,'boost');}
+  else if(it==='bio'){r.shieldT=BIO_T;feed(r,'bio',null,'shield');}
   else if(it==='phg'){
     const tg=racers.filter(o=>o!==r&&o.finish==null&&o.dist>r.dist).sort((a,b)=>a.dist-b.dist)[0];
-    if(!tg){if(r===p)say(t('phNone'));}
+    if(!tg)feed(r,'phg',null,'miss');
     else{const g=buildPhage();scene.add(g);phages.push({g,src:r,tg,d:r.dist+1,x:rx(r),t:0});}
   }else if(it==='bde'){
     const w='Bdellovibrio';
     const tg=order().find(x=>x.finish==null);
-    if(!tg||tg===r){if(r===p)say(t('bdeNone'));}
+    if(!tg||tg===r)feed(r,'bde',null,'miss');
     else{const b=buildBdello();scene.add(b.g);phages.push({g:b.g,fl:b.fl,src:r,tg,d:r.dist+1,x:rx(r),t:0,jumbo:true});
-      if(tg===p)say(t('bdeWarn',w),2.6);else if(r===p)say(t('bdeFly',w,nm(tg)),2);}
+      feed(r,'bde',tg,tg===p?'warn':'fly');}
   }else{
     const a=ABX[it];
     const m=new THREE.Mesh(new THREE.TorusGeometry(1,.06,6,48),new THREE.MeshBasicMaterial({color:a.col,transparent:true,opacity:.9}));
     m.rotation.x=Math.PI/2;scene.add(m);waves.push({m,r,t:0});
     let n=0,any=0;for(const o of racers)if(inRange(r,o)){any++;if(strike(o,r,'abx',it))n++;}
-    if(r===p){const c=abxT(it,'cls');say(any===0?t('abxNone',c):n===0?t('abxZero',c,any):t('abxHit',c,n),1.8);}
+    if(r===p&&(any===0||n===0))feed(r,it,null,any===0?'miss':'res');   // hits list themselves one by one
   }
   if(r===p)showItem();
 }
@@ -1660,7 +1723,7 @@ function frame(now){
 renderMenu();refreshMenu();
 toTitle();
 if(location.search.indexOf('dbg')>=0)window.__br3d={NET:NET,racers:()=>racers,
-  state:()=>state,me:()=>meIdx,title:toTitle,pick:pickMode};
+  state:()=>state,me:()=>meIdx,title:toTitle,pick:pickMode,feed:(a,it,b,r)=>feed(racers[a],it,b==null?null:racers[b],r)};
 requestAnimationFrame(frame);
 })();
 </script>
