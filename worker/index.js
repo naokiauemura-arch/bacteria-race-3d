@@ -189,7 +189,8 @@ export class Room {
         break;
       }
       case 'sp': {                           // pick a cell nobody else has
-        if (SPECIES.includes(m.sp) && !this.taken(m.sp, id)) { p.sp = m.sp; this.broadcastRoom(); }
+        if (SPECIES.includes(m.sp) && !this.taken(m.sp, id)) p.sp = m.sp;
+        this.broadcastRoom();               // refused too: the sender snaps back
         break;
       }
       case 'ready': { p.ready = !!m.v; this.broadcastRoom(); break; }

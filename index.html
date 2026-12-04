@@ -82,6 +82,9 @@ h2 span{letter-spacing:0}
 .sp{text-align:left;padding:9px 11px 8px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025);transition:border-color .15s,background .15s}
 .sp:hover{background:rgba(255,255,255,.06)}
 .sp[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.sp.taken{opacity:.42;cursor:not-allowed;position:relative}
+.sp .tk{position:absolute;top:8px;right:10px;font-size:10px;font-weight:700;color:var(--mag);
+  background:rgba(20,10,43,.9);padding:2px 7px;border-radius:99px;border:1px solid rgba(255,61,154,.5)}
 .sp .n{font-style:italic;font-weight:700;color:var(--c);font-size:14.5px;display:flex;justify-content:space-between;align-items:baseline}
 .sp .n em{font-style:normal;font-weight:500;font-size:10px;color:var(--dim);border:1px solid var(--line);border-radius:4px;padding:0 4px}
 .sp .j{font-size:10.5px;color:var(--dim);margin:1px 0 6px}
@@ -415,7 +418,7 @@ ja:{
  barL:['開','粘','狭'],gram:g=>'グラム'+g,wrapOK:'ラッピング可',noGlu:'道のグルコース不可',gluNo:'グルコースは使えない — グルコキナーゼを欠く（アイテムはピルビン酸になる）',chiOK:'キチン分解',chiBad:'キチンに吸着',chiStickFx:'キチンに吸着',chiStickSay:'キチンに吸着して減速 — GlcNAc結合タンパク質が表面をつかむ',chiSign:'キチン',chiFx:'キチン分解',chiSay:'キチンを削りながら加速 — 触れている間だけ',chiNo:'キチンは分解できない — F. johnsoniae だけが使える',
  legend:'抗生物質の相性　<b class="e2">◎ よく効く</b>・<b class="e1">○ やや効く</b>・<b class="e0">× 耐性</b>　減速の大きさは系統で違います（膜を壊すポリミキシンが最大。できあがったべん毛は回り続けるので、リボソームや細胞壁を狙う系統は小さめ）<br>',paren:(a,b)=>a+'（'+b+'）',sep:'　',
  gramP:g=>'（グラム'+(g==='＋'?'陽性':'陰性')+'）― ',
- of8:' / 8 位',slow:'0.4倍速スローモーション',itemLab:'アイテム',useHint:'Space で使用',tw:'巻く',tu:'使う',quit:'やめる',again:'もう一度',againOn:'もう一度（ルームに戻って準備OK）',onWait:(a,b)=>'全員の準備を待っています '+a+'/'+b,back:'細菌・コースを変える',
+ of8:' / 8 位',slow:'0.4倍速スローモーション',itemLab:'アイテム',useHint:'Space で使用',tw:'巻く',tu:'使う',quit:'やめる',again:'もう一度',takenBy:n=>n+' が使用中',againOn:'もう一度（ルームに戻って準備OK）',onWait:(a,b)=>'全員の準備を待っています '+a+'/'+b,back:'細菌・コースを変える',
  env:['粘性なし','粘性あり','狭小'],eff:['耐性','やや効く','よく効く'],
  scSign:g=>'近道 粘性あり ×'+g,noRail:'柵なし 場外注意',lg:['■ 粘性','■ 狭小','■ 近道','■ 穴・柵なし','■ キチン'],scEnv:'近道（粘性あり）',
  envInfo:(v,rk)=>`実測 <b>${v} µm/s</b>・8種中 <b>${rk} 位</b>`,inGame:v=>'　ゲーム内 '+v,pathX:g=>'　道のり ×'+g,
@@ -457,7 +460,7 @@ en:{
  barL:['open','visc','narrow'],gram:g=>'Gram'+(g==='＋'?'+':'−'),wrapOK:'can wrap',noGlu:'no glucose',gluNo:'Cannot use glucose — it has no glucokinase (its item is pyruvate instead)',chiOK:'digests chitin',chiBad:'sticks to chitin',chiStickFx:'stuck to chitin',chiStickSay:'Stuck to the chitin — its GlcNAc-binding proteins grip the surface',chiSign:'chitin',chiFx:'digesting chitin',chiSay:'Digesting chitin — faster while in contact',chiNo:'Cannot digest chitin — only F. johnsoniae can',
  legend:'Antibiotic match-up　<b class="e2">◎ works well</b> · <b class="e1">○ partly</b> · <b class="e0">× resistant</b>　How much it slows you differs by class: polymyxin, which wrecks the membrane, slows most; the flagella already built keep turning, so ribosome- and cell-wall-targeting classes slow less<br>',paren:(a,b)=>a+' ('+b+')',sep:' · ',
  gramP:g=>' (Gram-'+(g==='＋'?'positive':'negative')+') — ',
- of8:' / 8',slow:'0.4× slow motion',itemLab:'ITEM',useHint:'Space to use',tw:'Wrap',tu:'Use',quit:'Quit',again:'Race again',againOn:'Race again (back to the room, ready)',onWait:(a,b)=>'Waiting for everyone '+a+'/'+b,back:'Change bacterium / course',
+ of8:' / 8',slow:'0.4× slow motion',itemLab:'ITEM',useHint:'Space to use',tw:'Wrap',tu:'Use',quit:'Quit',again:'Race again',takenBy:n=>'taken by '+n,againOn:'Race again (back to the room, ready)',onWait:(a,b)=>'Waiting for everyone '+a+'/'+b,back:'Change bacterium / course',
  env:['Open','Viscous','Narrow'],eff:['resistant','partly works','works well'],
  scSign:g=>'Shortcut · viscous ×'+g,noRail:'No rails — mind the edge',lg:['■ viscous','■ narrow','■ shortcut','■ holes / no rails','■ chitin'],scEnv:'Shortcut (viscous)',
  envInfo:(v,rk)=>`measured <b>${v} µm/s</b> · rank <b>${rk}</b> of 8`,inGame:v=>' · in-game '+v,pathX:g=>' · path ×'+g,
@@ -890,12 +893,25 @@ function renderMenu(){
   $('diffs').innerHTML=t('df').map((d,i)=>`<button class="co" data-g="d" data-i="${i}">${d[0]}<small>${d[1]}</small></button>`).join('');
 }
 $('lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.l;gc('lang/'+lang);try{localStorage.setItem('br3d-lang',lang);}catch(_){}renderMenu();refreshMenu();});
+// online, the species other people in the room are driving: one cell each
+function takenBy(i){
+  if(!NET.on)return null;
+  const q=NET.players.find(p=>p.id!==NET.id&&p.sp===SPECIES[i].ab);
+  return q?(q.name||t('anon')):null;
+}
 function refreshMenu(){
-  document.querySelectorAll('.sp').forEach((b,i)=>b.setAttribute('aria-pressed',i===meIdx));
+  document.querySelectorAll('.sp').forEach((b,i)=>{
+    b.setAttribute('aria-pressed',i===meIdx);
+    const who=takenBy(i);b.disabled=!!who;b.classList.toggle('taken',!!who);
+    let tag=b.querySelector('.tk');
+    if(who){if(!tag){tag=document.createElement('span');tag.className='tk';b.appendChild(tag);}
+      tag.textContent=t('takenBy',who);}
+    else if(tag)tag.remove();
+  });
   document.querySelectorAll('.co').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i==={c:courseIdx,m:modeIdx,d:diffIdx}[b.dataset.g]));
   setPreview(SPECIES[meIdx]);
 }
-$('species').addEventListener('click',e=>{const b=e.target.closest('.sp');if(b){meIdx=+b.dataset.i;refreshMenu();
+$('species').addEventListener('click',e=>{const b=e.target.closest('.sp');if(b&&!b.disabled){meIdx=+b.dataset.i;refreshMenu();
   if(NET.on)netSend({t:'sp',sp:SPECIES[meIdx].ab});}});
 $('roomBtn').addEventListener('click',()=>{
   if(NET.on)netLeave();else netJoin($('roomCode').value);});
@@ -1013,12 +1029,16 @@ function netOn(m){
     if(mine&&mine.sp){const i=SPECIES.findIndex(s=>s.ab===mine.sp);if(i>=0&&i!==meIdx){meIdx=i;refreshMenu();}}
     if(m.set){courseIdx=Math.max(0,COURSES.findIndex(c=>c.id===m.set.course));
       modeIdx=m.set.mode==='battle'?0:1;diffIdx=m.set.diff;refreshMenu();}
+    refreshMenu();          // whose cells are taken can change with anyone's pick
     renderLobby();
   }
   else if(m.t==='go'){
     if(m.set){courseIdx=Math.max(0,COURSES.findIndex(c=>c.id===m.set.course));
       modeIdx=m.set.mode==='battle'?0:1;diffIdx=m.set.diff;}
     NET.byId={};for(const p of (m.players||[]))NET.byId[p.id]=p;
+    {const mine=NET.byId[NET.id],k=mine&&mine.sp?SPECIES.findIndex(s=>s.ab===mine.sp):-1;
+     if(k>=0&&k!==meIdx){meIdx=k;refreshMenu();}}
+    NET.res=null;{const b=$('onres');if(b)b.innerHTML='';}   // last race's table
     NET.rem={};NET.cpu={};
     NET.host=m.host===NET.id;
     for(const p of (m.players||[])){
@@ -1029,6 +1049,8 @@ function netOn(m){
     if(!NET.host)for(let i=0;i<SPECIES.length;i++)
       if(i!==meIdx&&!NET.rem[i])NET.cpu[i]={d:0,x:0,td:0,tx:0,f:0};
     startRace();
+    for(const k in NET.cpu){const q=NET.cpu[k],r=racers[k];q.d=q.td=r.dist;q.x=q.tx=r.lat;}
+    for(const k in NET.rem){const q=NET.rem[k],r=racers[k];q.d=q.td=r.dist;q.x=q.tx=r.lat;}
   }
   else if(m.t==='s'){
     const p=NET.byId[m.id];if(!p||!p.sp)return;
