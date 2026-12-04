@@ -415,7 +415,7 @@ ja:{
  barL:['開','粘','狭'],gram:g=>'グラム'+g,wrapOK:'ラッピング可',noGlu:'道のグルコース不可',gluNo:'グルコースは使えない — グルコキナーゼを欠く（アイテムはピルビン酸になる）',chiOK:'キチン分解',chiBad:'キチンに吸着',chiStickFx:'キチンに吸着',chiStickSay:'キチンに吸着して減速 — GlcNAc結合タンパク質が表面をつかむ',chiSign:'キチン',chiFx:'キチン分解',chiSay:'キチンを削りながら加速 — 触れている間だけ',chiNo:'キチンは分解できない — F. johnsoniae だけが使える',
  legend:'抗生物質の相性　<b class="e2">◎ よく効く</b>・<b class="e1">○ やや効く</b>・<b class="e0">× 耐性</b>　減速の大きさは系統で違います（膜を壊すポリミキシンが最大。できあがったべん毛は回り続けるので、リボソームや細胞壁を狙う系統は小さめ）<br>',paren:(a,b)=>a+'（'+b+'）',sep:'　',
  gramP:g=>'（グラム'+(g==='＋'?'陽性':'陰性')+'）― ',
- of8:' / 8 位',slow:'0.4倍速スローモーション',itemLab:'アイテム',useHint:'Space で使用',tw:'巻く',tu:'使う',quit:'やめる',again:'もう一度',back:'細菌・コースを変える',
+ of8:' / 8 位',slow:'0.4倍速スローモーション',itemLab:'アイテム',useHint:'Space で使用',tw:'巻く',tu:'使う',quit:'やめる',again:'もう一度',againOn:'もう一度（ルームに戻って準備OK）',onWait:(a,b)=>'全員の準備を待っています '+a+'/'+b,back:'細菌・コースを変える',
  env:['粘性なし','粘性あり','狭小'],eff:['耐性','やや効く','よく効く'],
  scSign:g=>'近道 粘性あり ×'+g,noRail:'柵なし 場外注意',lg:['■ 粘性','■ 狭小','■ 近道','■ 穴・柵なし','■ キチン'],scEnv:'近道（粘性あり）',
  envInfo:(v,rk)=>`実測 <b>${v} µm/s</b>・8種中 <b>${rk} 位</b>`,inGame:v=>'　ゲーム内 '+v,pathX:g=>'　道のり ×'+g,
@@ -457,7 +457,7 @@ en:{
  barL:['open','visc','narrow'],gram:g=>'Gram'+(g==='＋'?'+':'−'),wrapOK:'can wrap',noGlu:'no glucose',gluNo:'Cannot use glucose — it has no glucokinase (its item is pyruvate instead)',chiOK:'digests chitin',chiBad:'sticks to chitin',chiStickFx:'stuck to chitin',chiStickSay:'Stuck to the chitin — its GlcNAc-binding proteins grip the surface',chiSign:'chitin',chiFx:'digesting chitin',chiSay:'Digesting chitin — faster while in contact',chiNo:'Cannot digest chitin — only F. johnsoniae can',
  legend:'Antibiotic match-up　<b class="e2">◎ works well</b> · <b class="e1">○ partly</b> · <b class="e0">× resistant</b>　How much it slows you differs by class: polymyxin, which wrecks the membrane, slows most; the flagella already built keep turning, so ribosome- and cell-wall-targeting classes slow less<br>',paren:(a,b)=>a+' ('+b+')',sep:' · ',
  gramP:g=>' (Gram-'+(g==='＋'?'positive':'negative')+') — ',
- of8:' / 8',slow:'0.4× slow motion',itemLab:'ITEM',useHint:'Space to use',tw:'Wrap',tu:'Use',quit:'Quit',again:'Race again',back:'Change bacterium / course',
+ of8:' / 8',slow:'0.4× slow motion',itemLab:'ITEM',useHint:'Space to use',tw:'Wrap',tu:'Use',quit:'Quit',again:'Race again',againOn:'Race again (back to the room, ready)',onWait:(a,b)=>'Waiting for everyone '+a+'/'+b,back:'Change bacterium / course',
  env:['Open','Viscous','Narrow'],eff:['resistant','partly works','works well'],
  scSign:g=>'Shortcut · viscous ×'+g,noRail:'No rails — mind the edge',lg:['■ viscous','■ narrow','■ shortcut','■ holes / no rails','■ chitin'],scEnv:'Shortcut (viscous)',
  envInfo:(v,rk)=>`measured <b>${v} µm/s</b> · rank <b>${rk}</b> of 8`,inGame:v=>' · in-game '+v,pathX:g=>' · path ×'+g,
@@ -642,8 +642,10 @@ function buildPhage(jumbo){
 const racers=SPECIES.map((sp,i)=>{
   const m=buildBacterium(sp);scene.add(m.g);
   const lb=label(sp.name,hex(sp.color),.62);scene.add(lb);
+  // online, the person driving this cell; empty for CPU cells and offline
+  const nt=label('','#b8f03c',.46,false);nt.visible=false;scene.add(nt);
   const fx=textSprite(512,.8);fx.visible=false;scene.add(fx);
-  return {i,sp,m,lb,fx,fxT:0,dist:0,v:0,finish:null,lat:0,tl:0,aiT:0,ph:Math.random()*6.28,fq:.25+Math.random()*.35,q:.5,
+  return {i,sp,m,lb,nt,ntName:null,fx,fxT:0,dist:0,v:0,finish:null,lat:0,tl:0,aiT:0,ph:Math.random()*6.28,fq:.25+Math.random()*.35,q:.5,
     br:null,blat:0,inCh:false,fallT:0,falls:0,
     item:null,itemT:0,tries:0,boostT:0,boostM:1.5,slowT:0,slowM:1,slowCol:0,spinT:0,shieldT:0,immT:0,hits:0,taken:0,wrapOn:false,wrapK:0,chiT:0,chiOn:false};
 });
@@ -906,7 +908,13 @@ function netSet(){if(NET.on&&NET.host)netSend({t:'set',course:COURSES[courseIdx]
 $('modes').addEventListener('click',e=>{const b=e.target.closest('.co');if(b){modeIdx=+b.dataset.i;refreshMenu();}});
 $('diffs').addEventListener('click',e=>{const b=e.target.closest('.co');if(b){diffIdx=+b.dataset.i;refreshMenu();}});
 $('go').addEventListener('click',()=>startRace());
-$('again').addEventListener('click',()=>startRace());
+$('again').addEventListener('click',()=>{
+  // Offline this just runs it again. Online it must not: starting only
+  // your own screen leaves everyone else behind. Go back to the room,
+  // mark yourself ready, and the host can start once all are back.
+  if(!NET.on){startRace();return;}
+  toMenu();netSend({t:'ready',v:true});
+});
 $('back').addEventListener('click',toMenu);
 $('quit').addEventListener('click',toMenu);
 
@@ -1123,13 +1131,18 @@ function renderLobby(msg){
       <span style="margin-left:auto;color:${p.ready?'var(--ok,#9dffd9)':'var(--dim)'}">${
         p.ready?'✓':'…'}</span></div>`;}).join('');
   const meP=NET.byId[NET.id]||{};
+  // the host starts only when everybody else has said ready: a rematch
+  // then waits for all, instead of pulling people in from the results
+  const others=NET.players.filter(p=>!p.host),nReady=others.filter(p=>p.ready).length;
+  const allIn=nReady===others.length;   // alone in the room: can start
   box.innerHTML=`<div class="legend">${t('onIn',NET.players.length)}　${NET.code}</div>${rows}
     <div style="display:flex;gap:8px;margin-top:8px">
       <button id="rdyBtn" style="flex:1;padding:9px;border-radius:10px;border:1px solid var(--line);
         background:rgba(255,255,255,.06);color:var(--ink);font:inherit;font-weight:700">${
         meP.ready?t('onUnready'):t('onReady')}</button>
-      ${NET.host?`<button id="goBtn" style="flex:1;padding:9px;border-radius:10px;border:1px solid var(--line);
-        background:var(--gold);color:#1a1405;font:inherit;font-weight:700">${t('onStart')}</button>`
+      ${NET.host?`<button id="goBtn" ${allIn?'':'disabled'} style="flex:1;padding:9px;border-radius:10px;border:1px solid var(--line);
+        background:${allIn?'var(--mag)':'rgba(255,255,255,.06)'};color:${allIn?'#2a0617':'var(--dim)'};
+        font:inherit;font-weight:700;cursor:${allIn?'pointer':'default'}">${allIn?t('onStart'):t('onWait',nReady,others.length)}</button>`
       :`<span class="legend" style="flex:1">${t('onHostOnly')}</span>`}
     </div><p class="legend">${t('onSet')}</p>`;
   const rb=$('rdyBtn');if(rb)rb.onclick=()=>netSend({t:'ready',v:!meP.ready});
@@ -1218,6 +1231,8 @@ function startRace(){
       br:null,blat:0,inCh:false,fallT:0,falls:0,
       boostT:0,boostM:1.5,slowT:0,slowM:1,spinT:0,shieldT:0,immT:0,hits:0,taken:0,fxT:0,aiT:0,wrapOn:false,wrapK:0,chiT:0,chiOn:false});
     r.tl=r.lat;r.fx.visible=false;r.m.shield.visible=false;r.m.body.emissive.copy(r.m.base);
+    const who=NET.on&&NET.rem[r.i]?(NET.rem[r.i].name||t('anon')):null;
+    r.ntName=who;if(who)r.nt.userData.draw(who,'#b8f03c',false);
     r.m.g.rotation.set(0,0,0);});
   clock=0;count=3.2;shake=0;gluMsg=false;chiMsg=false;firstFin=null;endAt=null;lastEnv=-1;msgT=0;usePressed=false;camX=lookX=rx(me());
   scene.background.set(TH.bg);scene.fog.color.set(TH.bg);curFog=TH.fog;
@@ -1506,6 +1521,7 @@ function stepRace(dt){
 
 function finish(){
   state='done';
+  if(NET.on&&me().finish==null)netSend({t:'done'});   // timed out: still counts as in
   const p=me(),rank=order().indexOf(p)+1;
   gc('race-end/'+p.sp.ab+'/'+(p.finish!=null?'rank'+rank:'timeout'),
      'Finished '+rank+' as '+p.sp.name);
@@ -1514,6 +1530,7 @@ function finish(){
   $('lbg').innerHTML='';$('onres').innerHTML='';
   if(p.finish!=null)lbSend(p.finish,p.sp.ab);
   if(NET.res)showOnlineResult();
+  $('again').textContent=NET.on?t('againOn'):t('again');
   $('result').classList.remove('hidden');
 }
 /* Drawn on its own, so that a finish time arriving after the screen is up can
@@ -1527,7 +1544,7 @@ function renderResult(){
   $('rs').innerHTML=(p.finish!=null?t('time',p.finish.toFixed(2)):t('timeout',Math.max(0,p.dist).toFixed(1)))
     +t('theo',`<i style="color:${hex(theo[0].s.color)}">${theo[0].s.name}</i>`,`<i>${p.sp.name}</i>`,myTheo)
     +(rank<myTheo?t('up'):rank>myTheo?t('down'):'');
-  $('rt').innerHTML=o.map((r,i)=>`<tr class="${r===p?'me':''}"><td>${i+1}</td><td><span class="nm" style="color:${hex(r.sp.color)}">${r.sp.name}</span>${r===p?'<span class="you">YOU</span>':''}</td><td class="h num">${t('stats',r.hits,r.taken,r.falls)}</td><td class="num">${
+  $('rt').innerHTML=o.map((r,i)=>`<tr class="${r===p?'me':''}"><td>${i+1}</td><td><span class="nm" style="color:${hex(r.sp.color)}">${r.sp.name}</span>${r.ntName?' <small style="color:var(--gold);font-weight:700">'+esc(r.ntName)+'</small>':''}${r===p?'<span class="you">YOU</span>':''}</td><td class="h num">${t('stats',r.hits,r.taken,r.falls)}</td><td class="num">${
     r.finish!=null?r.finish.toFixed(2)+' s':clamp(r.dist,0,LEN).toFixed(1)+' µm'}</td></tr>`).join('');
 }
 
@@ -1571,6 +1588,7 @@ function frame(now){
     else if(r.chiT>.05)r.m.body.emissive.set(r.sp.chitin?0xdff0ea:0x5f9fd8).multiplyScalar(.25+.5*r.chiT);
     else r.m.body.emissive.copy(r.m.base);
     r.lb.position.set(x,1.5+y,z);r.lb.visible=r!==p;
+    r.nt.position.set(x,1.08+y,z);r.nt.visible=r!==p&&!!r.ntName;
     if(r.fxT>0){r.fxT-=dt;r.fx.position.set(x,2.3+(1.5-r.fxT)*.5,z);if(r.fxT<=0)r.fx.visible=false;}
   }
   const px=rx(p);

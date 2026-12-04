@@ -173,6 +173,7 @@ export class Room {
     if (this.host === id) this.host = this.players.keys().next().value || null;
     if (!this.players.size) { this.phase = 'lobby'; return; }
     this.all({ t: 'left', id });
+    if (this.allIn()) this.endRace();
     this.broadcastRoom();
   }
 
@@ -202,8 +203,11 @@ export class Room {
       }
       case 'start': {
         if (id !== this.host || this.phase !== 'lobby') break;
+        // everyone else must have said ready, so a rematch waits for all
+        // rather than pulling players in from their result screens
+        for (const [qid, q] of this.players) if (qid !== this.host && !q.ready) return;
         this.phase = 'race';
-        for (const q of this.players.values()) { q.fin = null; q.ready = false; }
+        for (const q of this.players.values()) { q.fin = null; q.out = false; q.ready = false; }
         this.all({ t: 'go', set: this.set, seed: Math.floor(Math.random() * 1e9),
                    players: this.roster(), host: this.host });
         break;
@@ -225,12 +229,12 @@ export class Room {
         // a finished online run also goes into the shared time table
         addScore(this.env, this.set.course + '|' + this.set.mode + '|' + this.set.diff,
                  p.fin, p.sp, p.name);
-        if ([...this.players.values()].every(q => q.fin != null)) this.endRace();
+        if (this.allIn()) this.endRace();
         break;
       }
-      case 'done': {                          // gave up or timed out
-        p.fin = p.fin ?? null;
-        if ([...this.players.values()].every(q => q.fin !== undefined && q.fin !== null)) this.endRace();
+      case 'done': {                          // timed out: no time, but in
+        p.out = true;
+        if (this.allIn()) this.endRace();
         break;
       }
       case 'back': { this.phase = 'lobby'; this.broadcastRoom(); break; }
@@ -242,6 +246,9 @@ export class Room {
     return false;
   }
   freeSpecies() { return SPECIES.find(s => !this.taken(s, null)) || null; }
+  allIn() {
+    return this.phase === 'race' && [...this.players.values()].every(q => q.fin != null || q.out);
+  }
   endRace() {
     this.phase = 'lobby';
     this.all({ t: 'res', players: this.roster() });
