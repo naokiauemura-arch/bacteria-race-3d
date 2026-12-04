@@ -643,7 +643,7 @@ const racers=SPECIES.map((sp,i)=>{
   const m=buildBacterium(sp);scene.add(m.g);
   const lb=label(sp.name,hex(sp.color),.62);scene.add(lb);
   // online, the person driving this cell; empty for CPU cells and offline
-  const nt=label('','#b8f03c',.46,false);nt.visible=false;scene.add(nt);
+  const nt=label('','#b8f03c',.58,false);nt.visible=false;scene.add(nt);
   const fx=textSprite(512,.8);fx.visible=false;scene.add(fx);
   return {i,sp,m,lb,nt,ntName:null,fx,fxT:0,dist:0,v:0,finish:null,lat:0,tl:0,aiT:0,ph:Math.random()*6.28,fq:.25+Math.random()*.35,q:.5,
     br:null,blat:0,inCh:false,fallT:0,falls:0,
@@ -1588,7 +1588,7 @@ function frame(now){
     else if(r.chiT>.05)r.m.body.emissive.set(r.sp.chitin?0xdff0ea:0x5f9fd8).multiplyScalar(.25+.5*r.chiT);
     else r.m.body.emissive.copy(r.m.base);
     r.lb.position.set(x,1.5+y,z);r.lb.visible=r!==p;
-    r.nt.position.set(x,1.08+y,z);r.nt.visible=r!==p&&!!r.ntName;
+    r.nt.position.set(x,1.02+y,z);r.nt.visible=r!==p&&!!r.ntName;
     if(r.fxT>0){r.fxT-=dt;r.fx.position.set(x,2.3+(1.5-r.fxT)*.5,z);if(r.fxT<=0)r.fx.visible=false;}
   }
   const px=rx(p);
